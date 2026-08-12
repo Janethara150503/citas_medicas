@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block titulo %}Pacientes{% endblock %}
+{% block contenido %}
+
+<div class="card">
+    <h2>Registrar paciente</h2>
+    <form class="form-inline" action="{{ url_for('pacientes.agregar') }}" method="POST">
+        <input type="text" name="nombre" placeholder="Nombre" required>
+        <input type="text" name="apellido" placeholder="Apellido" required>
+        <input type="date" name="fecha_nacimiento" placeholder="Fecha de nacimiento">
+        <input type="text" name="telefono" placeholder="Teléfono">
+        <input type="email" name="email" placeholder="Email">
+        <input type="text" name="direccion" placeholder="Dirección">
+        <button type="submit">Registrar</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Pacientes registrados</h2>
+    <form class="form-inline" action="{{ url_for('pacientes.listar') }}" method="GET">
+        <input type="text" name="q" placeholder="Buscar por nombre, apellido o email" value="{{ busqueda or '' }}">
+        <button type="submit" class="secondary">Buscar</button>
+        {% if busqueda %}<a class="btn secondary" href="{{ url_for('pacientes.listar') }}">Limpiar</a>{% endif %}
+    </form>
+
+    {% if pacientes %}
+    <table>
+        <thead>
+            <tr><th>Nombre</th><th>Nacimiento</th><th>Teléfono</th><th>Email</th><th>Dirección</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for p in pacientes %}
+            <tr>
+                <td>{{ p.nombre }} {{ p.apellido }}</td>
+                <td>{{ p.fecha_nacimiento or '—' }}</td>
+                <td>{{ p.telefono or '—' }}</td>
+                <td>{{ p.email or '—' }}</td>
+                <td>{{ p.direccion or '—' }}</td>
+                <td class="acciones">
+                    <a class="btn secondary" href="{{ url_for('citas.historial_paciente', paciente_id=p.id) }}">Historial</a>
+                    <form action="{{ url_for('pacientes.eliminar', paciente_id=p.id) }}" method="POST" onsubmit="return confirm('¿Eliminar este paciente?');">
+                        <button type="submit" class="danger">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="vacio">No hay pacientes registrados.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

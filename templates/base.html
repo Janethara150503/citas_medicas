@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}Sistema de Citas Médicas{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>🏥 Citas Médicas</h1>
+        <nav>
+            <a href="{{ url_for('index') }}">Inicio</a>
+            <a href="{{ url_for('pacientes.listar') }}">Pacientes</a>
+            <a href="{{ url_for('medicos.listar') }}">Médicos</a>
+            <a href="{{ url_for('especialidades.listar') }}">Especialidades</a>
+            <a href="{{ url_for('horarios.listar') }}">Horarios</a>
+            <a href="{{ url_for('citas.listar') }}">Citas</a>
+            <a href="{{ url_for('notificaciones.listar') }}">Notificaciones</a>
+            <a href="{{ url_for('reportes.index') }}">Reportes</a>
+        </nav>
+    </header>
+
+    {% block contenido %}{% endblock %}
+</body>
+</html>

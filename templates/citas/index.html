@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block titulo %}Citas{% endblock %}
+{% block contenido %}
+
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+<div class="card">
+    <h2>Agendar cita</h2>
+    <form class="form-inline" action="{{ url_for('citas.agendar') }}" method="POST">
+        <select name="paciente_id" required>
+            <option value="">Paciente</option>
+            {% for p in pacientes %}
+            <option value="{{ p.id }}">{{ p.nombre }} {{ p.apellido }}</option>
+            {% endfor %}
+        </select>
+        <select name="medico_id" required>
+            <option value="">Médico</option>
+            {% for m in medicos %}
+            <option value="{{ m.id }}">{{ m.nombre }} {{ m.apellido }}</option>
+            {% endfor %}
+        </select>
+        <input type="date" name="fecha" required>
+        <input type="time" name="hora" required>
+        <input type="text" name="motivo" placeholder="Motivo de la consulta">
+        <button type="submit">Agendar</button>
+    </form>
+    {% if not pacientes or not medicos %}
+    <p class="vacio">Se necesita al menos un paciente y un médico registrados.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Citas</h2>
+    <form class="form-inline" action="{{ url_for('citas.listar') }}" method="GET">
+        <select name="estado" onchange="this.form.submit()">
+            <option value="">Todos los estados</option>
+            <option value="pendiente" {% if estado_filtro == 'pendiente' %}selected{% endif %}>Pendiente</option>
+            <option value="confirmada" {% if estado_filtro == 'confirmada' %}selected{% endif %}>Confirmada</option>
+            <option value="cancelada" {% if estado_filtro == 'cancelada' %}selected{% endif %}>Cancelada</option>
+            <option value="completada" {% if estado_filtro == 'completada' %}selected{% endif %}>Completada</option>
+        </select>
+        {% if estado_filtro %}<a class="btn secondary" href="{{ url_for('citas.listar') }}">Quitar filtro</a>{% endif %}
+    </form>
+
+    {% if citas %}
+    <table>
+        <thead>
+            <tr><th>Fecha</th><th>Hora</th><th>Paciente</th><th>Médico</th><th>Motivo</th><th>Estado</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for c in citas %}
+            <tr>
+                <td>{{ c.fecha }}</td>
+                <td>{{ c.hora }}</td>
+                <td>{{ c.paciente_nombre }} {{ c.paciente_apellido }}</td>
+                <td>{{ c.medico_nombre }} {{ c.medico_apellido }}</td>
+                <td>{{ c.motivo or '—' }}</td>
+                <td><span class="badge {{ c.estado }}">{{ c.estado }}</span></td>
+                <td class="acciones">
+                    {% if c.estado == 'pendiente' %}
+                    <form action="{{ url_for('citas.confirmar', cita_id=c.id) }}" method="POST">
+                        <button type="submit" class="success">Confirmar</button>
+                    </form>
+                    {% endif %}
+                    {% if c.estado in ['pendiente', 'confirmada'] %}
+                    <a class="btn secondary" href="{{ url_for('citas.historial', cita_id=c.id) }}">Atender</a>
+                    <form action="{{ url_for('citas.cancelar', cita_id=c.id) }}" method="POST" onsubmit="return confirmarCancelacion(this);">
+                        <input type="hidden" name="motivo" value="">
+                        <button type="submit" class="danger">Cancelar</button>
+                    </form>
+                    {% else %}
+                    <a class="btn secondary" href="{{ url_for('citas.historial', cita_id=c.id) }}">Ver</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="vacio">No hay citas registradas.</p>
+    {% endif %}
+</div>
+
+<script>
+function confirmarCancelacion(form) {
+    const motivo = prompt("Motivo de la cancelación (opcional):", "");
+    if (motivo === null) return false; // el usuario canceló el prompt
+    form.motivo.value = motivo;
+    return confirm("¿Confirmas cancelar esta cita?");
+}
+</script>
+
+{% endblock %}

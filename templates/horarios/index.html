@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block titulo %}Horarios{% endblock %}
+{% block contenido %}
+
+<div class="card">
+    <h2>Nuevo horario de atención</h2>
+    <form class="form-inline" action="{{ url_for('horarios.agregar') }}" method="POST">
+        <select name="medico_id" required>
+            <option value="">Médico</option>
+            {% for m in medicos %}
+            <option value="{{ m.id }}">{{ m.nombre }} {{ m.apellido }}</option>
+            {% endfor %}
+        </select>
+        <select name="dia_semana" required>
+            <option value="">Día</option>
+            {% for d in dias %}
+            <option value="{{ d }}">{{ d }}</option>
+            {% endfor %}
+        </select>
+        <input type="time" name="hora_inicio" required>
+        <input type="time" name="hora_fin" required>
+        <button type="submit">Agregar</button>
+    </form>
+    {% if not medicos %}
+    <p class="vacio">Primero registra al menos un <a href="{{ url_for('medicos.listar') }}">médico</a>.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Horarios registrados</h2>
+    {% if horarios %}
+    <table>
+        <thead><tr><th>Médico</th><th>Día</th><th>Inicio</th><th>Fin</th><th></th></tr></thead>
+        <tbody>
+            {% for h in horarios %}
+            <tr>
+                <td>{{ h.medico_nombre }} {{ h.medico_apellido }}</td>
+                <td>{{ h.dia_semana }}</td>
+                <td>{{ h.hora_inicio }}</td>
+                <td>{{ h.hora_fin }}</td>
+                <td>
+                    <form action="{{ url_for('horarios.eliminar', horario_id=h.id) }}" method="POST" onsubmit="return confirm('¿Eliminar este horario?');">
+                        <button type="submit" class="danger">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="vacio">No hay horarios registrados.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

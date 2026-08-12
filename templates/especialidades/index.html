@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Especialidades{% endblock %}
+{% block contenido %}
+
+<div class="card">
+    <h2>Nueva especialidad</h2>
+    <form class="form-inline" action="{{ url_for('especialidades.agregar') }}" method="POST">
+        <input type="text" name="nombre" placeholder="Nombre" required>
+        <input type="text" name="descripcion" placeholder="Descripción">
+        <button type="submit">Agregar</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Especialidades</h2>
+    {% if especialidades %}
+    <table>
+        <thead><tr><th>Nombre</th><th>Descripción</th><th></th></tr></thead>
+        <tbody>
+            {% for e in especialidades %}
+            <tr>
+                <td>{{ e.nombre }}</td>
+                <td>{{ e.descripcion or '—' }}</td>
+                <td>
+                    <form action="{{ url_for('especialidades.eliminar', especialidad_id=e.id) }}" method="POST" onsubmit="return confirm('¿Eliminar esta especialidad?');">
+                        <button type="submit" class="danger">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="vacio">No hay especialidades registradas.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

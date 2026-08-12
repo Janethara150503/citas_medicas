@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Historial de {{ paciente.nombre }}{% endblock %}
+{% block contenido %}
+
+<div class="card">
+    <h2>Historial clínico: {{ paciente.nombre }} {{ paciente.apellido }}</h2>
+    {% if registros %}
+    <table>
+        <thead><tr><th>Fecha consulta</th><th>Cita</th><th>Médico</th><th>Diagnóstico</th><th>Tratamiento</th><th>Notas</th></tr></thead>
+        <tbody>
+            {% for r in registros %}
+            <tr>
+                <td>{{ r.fecha_consulta }}</td>
+                <td>{{ r.fecha_cita }} {{ r.hora_cita }}</td>
+                <td>{{ r.medico_nombre }} {{ r.medico_apellido }}</td>
+                <td>{{ r.diagnostico or '—' }}</td>
+                <td>{{ r.tratamiento or '—' }}</td>
+                <td>{{ r.notas or '—' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="vacio">Este paciente aún no tiene consultas registradas.</p>
+    {% endif %}
+</div>
+
+<p><a class="btn secondary" href="{{ url_for('pacientes.listar') }}">← Volver a Pacientes</a></p>
+
+{% endblock %}

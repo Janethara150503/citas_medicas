@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block titulo %}Consulta · Cita #{{ cita.id }}{% endblock %}
+{% block contenido %}
+
+<div class="card">
+    <h2>Cita #{{ cita.id }}</h2>
+    <p>
+        <strong>Paciente:</strong> {{ cita.paciente_nombre }} {{ cita.paciente_apellido }}<br>
+        <strong>Médico:</strong> {{ cita.medico_nombre }} {{ cita.medico_apellido }}<br>
+        <strong>Fecha:</strong> {{ cita.fecha }} a las {{ cita.hora }}<br>
+        <strong>Motivo:</strong> {{ cita.motivo or '—' }}<br>
+        <strong>Estado:</strong> <span class="badge {{ cita.estado }}">{{ cita.estado }}</span>
+    </p>
+</div>
+
+{% if cita.estado != 'completada' %}
+<div class="card">
+    <h2>Registrar consulta</h2>
+    <p style="color:#6b7280; font-size:0.9em;">Al guardar, la cita se marcará como <strong>completada</strong>.</p>
+    <form action="{{ url_for('citas.historial', cita_id=cita.id) }}" method="POST">
+        <label>Diagnóstico</label>
+        <textarea name="diagnostico" placeholder="Diagnóstico"></textarea>
+        <label>Tratamiento</label>
+        <textarea name="tratamiento" placeholder="Tratamiento indicado"></textarea>
+        <label>Notas adicionales</label>
+        <textarea name="notas" placeholder="Notas"></textarea>
+        <br><br>
+        <button type="submit" class="success">Guardar consulta</button>
+    </form>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>Historial de esta cita</h2>
+    {% if registros %}
+    <table>
+        <thead><tr><th>Fecha</th><th>Diagnóstico</th><th>Tratamiento</th><th>Notas</th></tr></thead>
+        <tbody>
+            {% for r in registros %}
+            <tr>
+                <td>{{ r.fecha_consulta }}</td>
+                <td>{{ r.diagnostico or '—' }}</td>
+                <td>{{ r.tratamiento or '—' }}</td>
+                <td>{{ r.notas or '—' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="vacio">Todavía no hay registros de consulta para esta cita.</p>
+    {% endif %}
+</div>
+
+<p><a class="btn secondary" href="{{ url_for('citas.listar') }}">← Volver a Citas</a></p>
+
+{% endblock %}

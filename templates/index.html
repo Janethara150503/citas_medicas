@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio · Citas Médicas{% endblock %}
+{% block contenido %}
+
+<div class="grid-resumen">
+    <div class="stat"><div class="num">{{ resumen.citas_hoy }}</div><div class="label">Citas hoy</div></div>
+    <div class="stat"><div class="num">{{ resumen.citas_pendientes }}</div><div class="label">Pendientes</div></div>
+    <div class="stat"><div class="num">{{ resumen.total_pacientes }}</div><div class="label">Pacientes</div></div>
+    <div class="stat"><div class="num">{{ resumen.total_medicos }}</div><div class="label">Médicos</div></div>
+</div>
+
+<div class="card">
+    <h2>Próximas citas</h2>
+    {% if proximas_citas %}
+    <table>
+        <thead>
+            <tr><th>Fecha</th><th>Hora</th><th>Paciente</th><th>Médico</th><th>Estado</th></tr>
+        </thead>
+        <tbody>
+            {% for c in proximas_citas %}
+            <tr>
+                <td>{{ c.fecha }}</td>
+                <td>{{ c.hora }}</td>
+                <td>{{ c.paciente_nombre }} {{ c.paciente_apellido }}</td>
+                <td>{{ c.medico_nombre }} {{ c.medico_apellido }}</td>
+                <td><span class="badge {{ c.estado }}">{{ c.estado }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="vacio">No hay citas próximas.</p>
+    {% endif %}
+    <p style="margin-top:14px;"><a class="btn" href="{{ url_for('citas.listar') }}">Ir a Citas</a></p>
+</div>
+
+{% endblock %}

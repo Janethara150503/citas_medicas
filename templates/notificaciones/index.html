@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}Notificaciones{% endblock %}
+{% block contenido %}
+
+<div class="card">
+    <h2>Notificaciones enviadas</h2>
+    <p style="color:#6b7280; font-size:0.9em;">
+        Se generan automáticamente al agendar o cancelar una cita (simulan el envío de un correo o SMS).
+    </p>
+    {% if notificaciones %}
+    <table>
+        <thead><tr><th>Fecha</th><th>Tipo</th><th>Paciente</th><th>Cita</th><th>Mensaje</th><th></th></tr></thead>
+        <tbody>
+            {% for n in notificaciones %}
+            <tr style="{% if not n.leida %}font-weight:600;{% endif %}">
+                <td>{{ n.enviada_en }}</td>
+                <td><span class="badge {{ 'confirmada' if n.tipo == 'agendada' else 'cancelada' }}">{{ n.tipo }}</span></td>
+                <td>{{ n.paciente_nombre }} {{ n.paciente_apellido }}</td>
+                <td>{{ n.cita_fecha }} {{ n.cita_hora }}</td>
+                <td>{{ n.mensaje }}</td>
+                <td>
+                    {% if not n.leida %}
+                    <form action="{{ url_for('notificaciones.marcar_leida', notificacion_id=n.id) }}" method="POST">
+                        <button type="submit" class="secondary">Marcar leída</button>
+                    </form>
+                    {% else %}
+                    <span style="color:#6b7280; font-size:0.85em;">Leída</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="vacio">No hay notificaciones todavía.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

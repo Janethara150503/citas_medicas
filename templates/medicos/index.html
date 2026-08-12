@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block titulo %}Médicos{% endblock %}
+{% block contenido %}
+
+<div class="card">
+    <h2>Registrar médico</h2>
+    <form class="form-inline" action="{{ url_for('medicos.agregar') }}" method="POST">
+        <input type="text" name="nombre" placeholder="Nombre" required>
+        <input type="text" name="apellido" placeholder="Apellido" required>
+        <input type="text" name="cedula_profesional" placeholder="Cédula profesional">
+        <select name="especialidad_id" required>
+            <option value="">Especialidad</option>
+            {% for e in especialidades %}
+            <option value="{{ e.id }}">{{ e.nombre }}</option>
+            {% endfor %}
+        </select>
+        <input type="text" name="telefono" placeholder="Teléfono">
+        <input type="email" name="email" placeholder="Email">
+        <button type="submit">Registrar</button>
+    </form>
+    {% if not especialidades %}
+    <p class="vacio">Primero registra al menos una <a href="{{ url_for('especialidades.listar') }}">especialidad</a>.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Médicos registrados</h2>
+    {% if medicos %}
+    <table>
+        <thead>
+            <tr><th>Nombre</th><th>Especialidad</th><th>Cédula</th><th>Teléfono</th><th>Email</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for m in medicos %}
+            <tr>
+                <td>{{ m.nombre }} {{ m.apellido }}</td>
+                <td>{{ m.especialidad_nombre or '—' }}</td>
+                <td>{{ m.cedula_profesional or '—' }}</td>
+                <td>{{ m.telefono or '—' }}</td>
+                <td>{{ m.email or '—' }}</td>
+                <td>
+                    <form action="{{ url_for('medicos.eliminar', medico_id=m.id) }}" method="POST" onsubmit="return confirm('¿Eliminar este médico?');">
+                        <button type="submit" class="danger">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="vacio">No hay médicos registrados.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block titulo %}Reportes{% endblock %}
+{% block contenido %}
+
+<div class="grid-resumen">
+    <div class="stat"><div class="num">{{ resumen.total_citas }}</div><div class="label">Citas totales</div></div>
+    <div class="stat"><div class="num">{{ resumen.total_completadas }}</div><div class="label">Completadas</div></div>
+    <div class="stat"><div class="num">{{ resumen.total_canceladas }}</div><div class="label">Canceladas</div></div>
+    <div class="stat"><div class="num">{{ resumen.total_pacientes }}</div><div class="label">Pacientes</div></div>
+    <div class="stat"><div class="num">{{ resumen.total_medicos }}</div><div class="label">Médicos</div></div>
+</div>
+
+<div class="card">
+    <h2>Citas por especialidad</h2>
+    {% if por_especialidad %}
+        {% for f in por_especialidad %}
+        <div class="barra-fila">
+            <div class="barra-etiqueta">{{ f.etiqueta }}</div>
+            <div class="barra-fondo"><div class="barra-relleno" style="width: {{ f.porcentaje }}%;"></div></div>
+            <div class="barra-total">{{ f.total }}</div>
+        </div>
+        {% endfor %}
+    {% else %}<p class="vacio">Sin datos todavía.</p>{% endif %}
+</div>
+
+<div class="card">
+    <h2>Citas por médico</h2>
+    {% if por_medico %}
+        {% for f in por_medico %}
+        <div class="barra-fila">
+            <div class="barra-etiqueta">{{ f.etiqueta }}</div>
+            <div class="barra-fondo"><div class="barra-relleno" style="width: {{ f.porcentaje }}%;"></div></div>
+            <div class="barra-total">{{ f.total }}</div>
+        </div>
+        {% endfor %}
+    {% else %}<p class="vacio">Sin datos todavía.</p>{% endif %}
+</div>
+
+<div class="card">
+    <h2>Citas por estado</h2>
+    {% if por_estado %}
+        {% for f in por_estado %}
+        <div class="barra-fila">
+            <div class="barra-etiqueta">{{ f.etiqueta }}</div>
+            <div class="barra-fondo"><div class="barra-relleno" style="width: {{ f.porcentaje }}%;"></div></div>
+            <div class="barra-total">{{ f.total }}</div>
+        </div>
+        {% endfor %}
+    {% else %}<p class="vacio">Sin datos todavía.</p>{% endif %}
+</div>
+
+{% endblock %}
